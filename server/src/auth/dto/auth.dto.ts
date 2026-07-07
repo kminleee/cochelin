@@ -9,7 +9,6 @@ import {
 } from 'class-validator';
 import { AuthProvider, EmailVerifyPurpose } from '../../common/enums';
 
-// 로컬 회원가입 (FR-ACC-04)
 export class RegisterDto {
   @IsEmail({}, { message: '올바른 이메일 형식이 아니에요.' })
   email: string;
@@ -21,14 +20,12 @@ export class RegisterDto {
   @Length(2, 30)
   nickname: string;
 
-  // 필수 약관 동의 (이용약관·개인정보)
   @IsBoolean()
   agreeTerms: boolean;
 
   @IsBoolean()
   agreePrivacy: boolean;
 
-  // 선택: 마케팅 수신
   @IsOptional()
   @IsBoolean()
   marketingConsent?: boolean;
@@ -42,7 +39,6 @@ export class LoginDto {
   password: string;
 }
 
-// 이메일 인증코드 확인 (FR-ACC-05)
 export class VerifyEmailDto {
   @IsEmail()
   email: string;
@@ -60,7 +56,6 @@ export class ResendCodeDto {
   purpose: EmailVerifyPurpose;
 }
 
-// 비밀번호 찾기 (FR-ACC-06)
 export class ForgotPasswordDto {
   @IsEmail()
   email: string;
@@ -78,8 +73,6 @@ export class ResetPasswordDto {
   newPassword: string;
 }
 
-// 소셜 로그인 (Apple·카카오·네이버·구글) (FR-ACC-03)
-// 클라이언트가 소셜 SDK로 받은 토큰/프로필을 서버로 전달하는 단순화 형태.
 export class SocialLoginDto {
   @IsEnum(AuthProvider)
   provider: AuthProvider;
@@ -87,10 +80,23 @@ export class SocialLoginDto {
   @IsString()
   providerId: string;
 
+  @IsOptional()
   @IsEmail()
-  email: string;
+  email?: string;
 
   @IsOptional()
   @IsString()
   nickname?: string;
+}
+
+export class LinkSocialDto {
+  @IsEnum(AuthProvider)
+  provider: AuthProvider;
+
+  @IsString()
+  providerId: string;
+
+  @IsOptional()
+  @IsEmail()
+  email?: string;
 }
