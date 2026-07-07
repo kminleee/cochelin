@@ -1,0 +1,38 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "3340:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  server:
+    build: ./server
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CI: "true"           # 컨테이너엔 TTY가 없으므로 pnpm의 대화형 확인을 건너뜀
+      DB_HOST: db          # 컨테이너 네트워크 안에서 MySQL 주소는 'db'
+      DB_PORT: 3306
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./server:/app          # 소스 실시간 반영 (hot reload)
+      - /app/node_modules      # node_modules는 컨테이너 것 유지 (호스트가 덮지 않게)
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
