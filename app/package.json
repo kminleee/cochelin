@@ -3,7 +3,10 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "dependencies": {
+    "@expo-google-fonts/gothic-a1": "^0.4.1",
+    "@expo-google-fonts/noto-serif-kr": "^0.4.3",
     "@expo/ui": "~0.2.0-beta.9",
+    "@expo/vector-icons": "^15.0.3",
     "expo": "^54.0.0",
     "expo-constants": "~18.0.13",
     "expo-device": "~8.0.10",
@@ -11,6 +14,7 @@
     "expo-glass-effect": "~0.1.10",
     "expo-image": "~3.0.11",
     "expo-linking": "~8.0.12",
+    "expo-location": "~19.0.8",
     "expo-router": "~6.0.24",
     "expo-secure-store": "~15.0.8",
     "expo-splash-screen": "~31.0.13",

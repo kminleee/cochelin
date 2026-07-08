@@ -40,9 +40,11 @@ export const radius = {
   pill: 999,
 };
 
+// 명조 헤드라인(Noto Serif KR) + 본문(Gothic A1, Pretendard 계열 대체)
+// _layout에서 useFonts로 로딩. 로딩 전에는 시스템 폴백.
 export const font = {
-  // 프로토타입 확정: 명조 헤드라인 + Pretendard 본문.
-  // 커스텀 폰트 로딩 전에는 시스템 폰트로 동작(나중에 assets 추가).
-  serif: 'serif',
-  body: 'System',
+  serif: 'NotoSerifKR',
+  serifBold: 'NotoSerifKR_700Bold',
+  body: 'GothicA1',
+  bodyBold: 'GothicA1_700Bold',
 };

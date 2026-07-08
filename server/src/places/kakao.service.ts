@@ -15,8 +15,6 @@ export interface KakaoPlace {
   longitude: number;
 }
 
-// 카카오 로컬 API 단독 소스 (DR-01)
-// https://dapi.kakao.com/v2/local/search/keyword.json
 @Injectable()
 export class KakaoService {
   private readonly logger = new Logger('KakaoService');
@@ -24,9 +22,17 @@ export class KakaoService {
 
   constructor(private readonly config: ConfigService) {}
 
+  private get key() {
+    return this.config.get<string>('kakao.restApiKey');
+  }
+
   private get headers() {
-    const key = this.config.get<string>('kakao.restApiKey');
-    return { Authorization: `KakaoAK ${key}` };
+    return { Authorization: `KakaoAK ${this.key}` };
+  }
+
+  private hasRealKey() {
+    const k = this.key;
+    return !!k && k.length > 10 && !/[가-힣]/.test(k);
   }
 
   async searchKeyword(
@@ -34,6 +40,10 @@ export class KakaoService {
     x?: number,
     y?: number,
   ): Promise<KakaoPlace[]> {
+    if (!this.hasRealKey()) {
+      this.logger.warn('카카오 키 없음 — 목 검색 결과 반환(개발용)');
+      return this.mockSearch(query);
+    }
     try {
       const params: Record<string, any> = { query, size: 15 };
       if (x && y) {
@@ -55,6 +65,29 @@ export class KakaoService {
         502,
       );
     }
+  }
+
+  private mockSearch(query: string): KakaoPlace[] {
+    const base = [
+      { suffix: '성수점', cat: '카페', region: '성수', lat: 37.5446, lng: 127.0559 },
+      { suffix: '한남점', cat: '음식점 > 카페', region: '한남', lat: 37.5344, lng: 127.0016 },
+      { suffix: '연남점', cat: '음식점 > 식당', region: '연남', lat: 37.5626, lng: 126.9255 },
+      { suffix: '본점', cat: '문화 > 전시', region: '성수', lat: 37.5471, lng: 127.0473 },
+      { suffix: '소품샵', cat: '소매 > 소품샵', region: '성수', lat: 37.5432, lng: 127.0561 },
+    ];
+    return base.map((b, i) => ({
+      kakaoPlaceId: `mock_${Date.now()}_${i}`,
+      name: `${query} ${b.suffix}`,
+      category: b.cat,
+      categoryGroupCode: 'CE7',
+      address: `서울 ${b.region} 일대`,
+      roadAddress: `서울 ${b.region}로 ${10 + i}`,
+      phone: '',
+      placeUrl: '',
+      region: b.region,
+      latitude: b.lat,
+      longitude: b.lng,
+    })) as KakaoPlace[];
   }
 
   private map(d: any): KakaoPlace {

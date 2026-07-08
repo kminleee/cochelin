@@ -8,7 +8,10 @@
     "scheme": "app",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "내 주변 코스를 추천하기 위해 위치를 한 번만 사용해요."
+      }
     },
     "android": {
       "adaptiveIcon": {

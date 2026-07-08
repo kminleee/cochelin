@@ -22,21 +22,24 @@ import {
 export class CoursesController {
   constructor(private readonly coursesService: CoursesService) {}
 
-  // 공개 코스 목록
   @Public()
   @Get()
   findAll(@Query() query: QueryCourseDto) {
     return this.coursesService.findAll(query);
   }
 
-  // 코스 상세 (조회수 카운트)
+  @Public()
+  @Get('by-place/:placeId')
+  findByPlace(@Param('placeId') placeId: string) {
+    return this.coursesService.findByPlace(placeId);
+  }
+
   @Public()
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.coursesService.findOneAndCountView(id);
   }
 
-  // 코스 작성 — 코셰프·MD 전용 (FR-ACC-02, FR-EDT-*)
   @Roles(UserRole.COCHEF, UserRole.MD)
   @Post()
   create(@CurrentUser() user: User, @Body() dto: CreateCourseDto) {

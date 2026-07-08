@@ -35,7 +35,7 @@ export async function clearToken() {
 type Options = {
   method?: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   body?: any;
-  auth?: boolean; // 토큰 첨부 여부 (기본 true)
+  auth?: boolean;
 };
 
 export class ApiError extends Error {
@@ -81,7 +81,6 @@ export async function api<T = any>(path: string, opts: Options = {}): Promise<T>
   return data as T;
 }
 
-// ── 엔드포인트 래퍼 ──────────────────────────
 export const AuthApi = {
   register: (b: {
     email: string;
@@ -117,6 +116,14 @@ export const DiscoverApi = {
 
 export const CoursesApi = {
   detail: (id: string) => api(`/courses/${id}`, { auth: false }),
+  create: (body: any) => api('/courses', { method: 'POST', body }),
+};
+
+export const PlacesApi = {
+  search: (query: string) =>
+    api(`/places/search?query=${encodeURIComponent(query)}`),
+  detail: (id: string) => api(`/places/${id}`, { auth: false }),
+  courses: (placeId: string) => api(`/courses/by-place/${placeId}`, { auth: false }),
 };
 
 export const SavesApi = {
@@ -128,4 +135,59 @@ export const SavesApi = {
 export const TaxonomyApi = {
   regions: () => api('/taxonomy/regions', { auth: false }),
   themes: () => api('/taxonomy/themes', { auth: false }),
+};
+
+export const RecommendApi = {
+  nearby: (p: { lat?: number; lng?: number; region?: string }) => {
+    const qs = new URLSearchParams();
+    if (p.lat != null) qs.append('lat', String(p.lat));
+    if (p.lng != null) qs.append('lng', String(p.lng));
+    if (p.region) qs.append('region', p.region);
+    return api(`/recommend?${qs.toString()}`, { auth: false });
+  },
+};
+
+export const SearchApi = {
+  courses: (p: {
+    q?: string;
+    region?: string;
+    themeSlug?: string;
+    honeyTips?: string[];
+    sort?: 'popular' | 'recent';
+  }) => {
+    const qs = new URLSearchParams();
+    if (p.q) qs.append('q', p.q);
+    if (p.region) qs.append('region', p.region);
+    if (p.themeSlug) qs.append('themeSlug', p.themeSlug);
+    (p.honeyTips ?? []).forEach((t) => qs.append('honeyTips', t));
+    if (p.sort) qs.append('sort', p.sort);
+    return api(`/search/courses?${qs.toString()}`, { auth: false });
+  },
+  places: (p: {
+    q?: string;
+    category?: string;
+    region?: string;
+    honeyTips?: string[];
+    sort?: 'popular' | 'recent';
+  }) => {
+    const qs = new URLSearchParams();
+    if (p.q) qs.append('q', p.q);
+    if (p.category) qs.append('category', p.category);
+    if (p.region) qs.append('region', p.region);
+    (p.honeyTips ?? []).forEach((t) => qs.append('honeyTips', t));
+    if (p.sort) qs.append('sort', p.sort);
+    return api(`/search/places?${qs.toString()}`, { auth: false });
+  },
+};
+
+export const TagsApi = {
+  honeyTips: () => api('/tags/honey-tips', { auth: false }),
+};
+
+export const IdentitiesApi = {
+  list: () => api('/auth/identities'),
+  link: (b: { provider: string; providerId: string; email?: string }) =>
+    api('/auth/link', { method: 'POST', body: b }),
+  unlink: (identityId: string) =>
+    api(`/auth/identities/${identityId}`, { method: 'DELETE' }),
 };

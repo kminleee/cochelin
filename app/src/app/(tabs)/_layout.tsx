@@ -1,10 +1,15 @@
 import { Tabs, Redirect } from 'expo-router';
-import { Text, View, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../../auth';
 import { colors } from '../../theme';
 
-function TabIcon({ label, color }: { label: string; color: string }) {
-  return <Text style={{ color, fontSize: 11, fontWeight: '600' }}>{label}</Text>;
+type IconName = keyof typeof Ionicons.glyphMap;
+
+function icon(focused: string, unfocused: string) {
+  return ({ color, focused: f }: { color: string; focused: boolean }) => (
+    <Ionicons name={(f ? focused : unfocused) as IconName} size={22} color={color} />
+  );
 }
 
 export default function TabsLayout() {
@@ -23,19 +28,25 @@ export default function TabsLayout() {
   return (
     <Tabs
       screenOptions={{
-        headerStyle: { backgroundColor: colors.bg },
-        headerTintColor: colors.text,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 62, paddingBottom: 8 },
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          height: 64,
+          paddingBottom: 10,
+          paddingTop: 8,
+        },
         tabBarActiveTintColor: colors.gold,
         tabBarInactiveTintColor: colors.textFaint,
-        tabBarShowLabel: false,
+        tabBarLabelStyle: { fontSize: 10, fontFamily: 'GothicA1' },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: '홈', tabBarIcon: ({ color }) => <TabIcon label="홈" color={color} /> }} />
-      <Tabs.Screen name="cochef" options={{ title: '코셰프픽', tabBarIcon: ({ color }) => <TabIcon label="코셰프픽" color={color} /> }} />
-      <Tabs.Screen name="nearby" options={{ title: '내 주변', tabBarIcon: ({ color }) => <TabIcon label="내 주변" color={color} /> }} />
-      <Tabs.Screen name="saved" options={{ title: '찜', tabBarIcon: ({ color }) => <TabIcon label="찜" color={color} /> }} />
-      <Tabs.Screen name="profile" options={{ title: '마이', tabBarIcon: ({ color }) => <TabIcon label="마이" color={color} /> }} />
+      <Tabs.Screen name="index" options={{ title: '홈', tabBarIcon: icon('home', 'home-outline') }} />
+      <Tabs.Screen name="cochef" options={{ title: '코셰프픽', tabBarIcon: icon('restaurant', 'restaurant-outline') }} />
+      <Tabs.Screen name="nearby" options={{ title: '내 주변', tabBarIcon: icon('location', 'location-outline') }} />
+      <Tabs.Screen name="saved" options={{ title: '찜', tabBarIcon: icon('heart', 'heart-outline') }} />
+      <Tabs.Screen name="profile" options={{ title: '마이', tabBarIcon: icon('person', 'person-outline') }} />
     </Tabs>
   );
 }

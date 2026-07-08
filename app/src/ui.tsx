@@ -9,10 +9,40 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, spacing, font } from './theme';
 
 export function Screen({ children, style }: { children: React.ReactNode; style?: ViewStyle }) {
   return <View style={[styles.screen, style]}>{children}</View>;
+}
+
+// 상단 안전영역(다이나믹 아일랜드)만큼 여백을 주는 헤더
+export function ScreenHeader({
+  title,
+  subtitle,
+  right,
+  onBack,
+}: {
+  title?: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+  onBack?: () => void;
+}) {
+  const insets = useSafeAreaInsets();
+  return (
+    <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.xl, paddingBottom: spacing.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        {onBack ? (
+          <Pressable onPress={onBack} hitSlop={12} style={{ marginRight: spacing.md }}>
+            <Text style={{ color: colors.text, fontSize: 24 }}>‹</Text>
+          </Pressable>
+        ) : null}
+        {title ? <Text style={{ color: colors.text, fontSize: 24, fontFamily: font.serif, flex: 1 }}>{title}</Text> : <View style={{ flex: 1 }} />}
+        {right}
+      </View>
+      {subtitle ? <Text style={{ color: colors.textFaint, fontSize: 13, fontFamily: font.body, marginTop: 4 }}>{subtitle}</Text> : null}
+    </View>
+  );
 }
 
 export function H1({ children }: { children: React.ReactNode }) {
@@ -88,8 +118,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg, padding: spacing.xl },
   h1: { color: colors.text, fontSize: 28, fontFamily: font.serif, marginBottom: spacing.sm },
   h2: { color: colors.text, fontSize: 20, fontFamily: font.serif, marginBottom: spacing.sm },
-  body: { color: colors.text, fontSize: 15, lineHeight: 22 },
-  label: { color: colors.textDim, fontSize: 13, marginBottom: spacing.xs },
+  body: { color: colors.text, fontSize: 15, lineHeight: 22, fontFamily: font.body },
+  label: { color: colors.textDim, fontSize: 13, marginBottom: spacing.xs, fontFamily: font.body },
   input: {
     backgroundColor: colors.surface,
     borderColor: colors.border,
@@ -99,6 +129,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     color: colors.text,
     fontSize: 15,
+    fontFamily: font.body,
   },
   btn: {
     borderRadius: radius.md,
@@ -110,7 +141,7 @@ const styles = StyleSheet.create({
   btnPrimary: { backgroundColor: colors.gold },
   btnGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.border },
   btnSocial: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  btnText: { color: colors.text, fontSize: 16, fontWeight: '600' },
+  btnText: { color: colors.text, fontSize: 16, fontWeight: '600', fontFamily: font.bodyBold },
   tag: {
     backgroundColor: colors.goldSoft,
     borderRadius: radius.pill,
@@ -120,5 +151,5 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   tagHash: { backgroundColor: 'rgba(159,190,138,0.15)' },
-  tagText: { color: colors.gold, fontSize: 12 },
+  tagText: { color: colors.gold, fontSize: 12, fontFamily: font.body },
 });
